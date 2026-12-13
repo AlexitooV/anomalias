@@ -1,8 +1,14 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/prototipo/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/exit_zone.gd" id="2_exitzone"]
 [ext_resource type="Script" path="res://scripts/floor_sign.gd" id="3_floorsign"]
+[ext_resource type="Script" path="res://scripts/floor.gd" id="4_floor"]
+[ext_resource type="Script" path="res://scripts/anomalias/anomaly_float.gd" id="5_anomfloat"]
+[ext_resource type="Script" path="res://scripts/anomalias/anomaly_follow.gd" id="6_anomfollow"]
+[ext_resource type="Script" path="res://scripts/anomalias/anomaly_move.gd" id="7_anommove"]
+[ext_resource type="Script" path="res://scripts/anomalias/anomaly_rotate.gd" id="8_anomrotate"]
+[ext_resource type="Script" path="res://scripts/anomalias/anomaly_color.gd" id="9_anomcolor"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suelo"]
 albedo_color = Color(0.45, 0.4, 0.35, 1)
@@ -27,6 +33,8 @@ ambient_light_energy = 0.3
 size = Vector3(1.8, 1.5, 1)
 
 [node name="PlantaPrueba" type="Node3D"]
+script = ExtResource("4_floor")
+floor_number = 3
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_planta")
@@ -214,6 +222,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.975, 1.6, 0)
 use_collision = true
 size = Vector3(0.05, 0.7, 1)
 material = SubResource("StandardMaterial3D_tela")
+
+[node name="Anomalias" type="Node" parent="."]
+
+[node name="FlotarTaburete" type="Node3D" parent="Anomalias" node_paths=PackedStringArray("target")]
+script = ExtResource("5_anomfloat")
+target = NodePath("../../Muebles/Taburete")
+
+[node name="CuadroMira" type="Node3D" parent="Anomalias" node_paths=PackedStringArray("target")]
+script = ExtResource("6_anomfollow")
+target = NodePath("../../Muebles/Cuadro")
+front_axis = 3
+
+[node name="SofaEnElTecho" type="Node3D" parent="Anomalias" node_paths=PackedStringArray("target")]
+script = ExtResource("7_anommove")
+target = NodePath("../../Muebles/Sofa")
+offset = Vector3(0, 2.2, 0)
+
+[node name="LamparaInclinada" type="Node3D" parent="Anomalias" node_paths=PackedStringArray("target")]
+script = ExtResource("8_anomrotate")
+target = NodePath("../../Muebles/Lampara")
+rotation_degrees_offset = Vector3(0, 0, -30)
+
+[node name="TazaMovida" type="Node3D" parent="Anomalias" node_paths=PackedStringArray("target")]
+script = ExtResource("7_anommove")
+is_dangerous = false
+target = NodePath("../../Muebles/Taza")
+offset = Vector3(0.5, 0, 0.25)
+
+[node name="PapeleraOtroColor" type="Node3D" parent="Anomalias" node_paths=PackedStringArray("target")]
+script = ExtResource("9_anomcolor")
+is_dangerous = false
+target = NodePath("../../Muebles/Papelera")
+new_color = Color(0.3, 0.55, 0.3, 1)
 
 [node name="CartelPlanta" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.2, -4.97)

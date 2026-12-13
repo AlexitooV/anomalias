@@ -49,7 +49,7 @@ Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sir
 - [x] `anomaly_door`: una puerta aparece abierta o cerrada.
 - [x] `anomaly_sound`: suena un sonido (un `AudioStreamPlayer3D`). Como no se puede mirar un sonido, se marca mirando su fuente (radio, tele...).
 - [x] `anomaly_follow`: el objeto gira lentamente para mirar al jugador.
-- [ ] `anomaly_float`: el objeto flota y se balancea en el aire.
+- [x] `anomaly_float`: el objeto flota y se balancea en el aire.
 - [ ] `anomaly_swap`: el objeto se sustituye por otro modelo (Alex elige cuál).
 - [ ] Poner en `planta_prueba.tscn` varias anomalías de prueba, peligrosas e inofensivas, para probar el sistema completo.
 

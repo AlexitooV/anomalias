@@ -24,7 +24,7 @@ Las tareas marcadas **[ALEX]** las hace Alex en el editor de Godot. Los agentes 
 ## Fase 1: base
 - [x] Revisar el `.gitignore` (debe ignorar `.godot/` y `/android/`; los archivos `.import` SÍ se suben; si no existe, crearlo) y crear la estructura de carpetas de CLAUDE.md con un `.gitkeep` en cada una.
 - [x] Controlador del jugador en primera persona (`CharacterBody3D`): movimiento WASD, cámara con ratón, gravedad, sin salto. Velocidad y sensibilidad como `@export`. Ratón capturado al jugar, liberado con Escape. Registrar las acciones de input en `project.godot`.
-- [ ] Punto de mira: un pequeño punto en el centro de la pantalla que cambia de aspecto cuando el jugador apunta a algo marcable dentro de la distancia.
+- [x] Punto de mira: un pequeño punto en el centro de la pantalla que cambia de aspecto cuando el jugador apunta a algo marcable dentro de la distancia.
 - [ ] Escena de prueba `scenes/prototipo/planta_prueba.tscn` hecha con CSG: una habitación con varios muebles simples (cajas y cilindros), escaleras de bajada con un `Area3D` como zona de salida y un `Marker3D` llamado `Inicio`. Incluye al jugador.
 
 ## Fase 2: sistema de juego

@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/aim_ray.gd" id="2_aimray"]
 [ext_resource type="Script" path="res://scripts/crosshair.gd" id="3_crosshair"]
 [ext_resource type="Script" path="res://scripts/marker.gd" id="4_marker"]
+[ext_resource type="Script" path="res://scripts/mark_feedback.gd" id="5_markfeedback"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.3
@@ -27,6 +28,9 @@ script = ExtResource("2_aimray")
 [node name="Marker" type="Node" parent="." node_paths=PackedStringArray("aim_ray")]
 script = ExtResource("4_marker")
 aim_ray = NodePath("../Camera3D/AimRay")
+
+[node name="MarkFeedback" type="Node" parent="."]
+script = ExtResource("5_markfeedback")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

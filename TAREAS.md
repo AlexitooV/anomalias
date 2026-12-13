@@ -31,7 +31,7 @@ Las tareas marcadas **[ALEX]** las hace Alex en el editor de Godot. Los agentes 
 - [x] `GameManager` como autoload: planta actual, anomalías activas de la planta, si la planta está superada, anomalías ya usadas en la partida; gestiona acierto, fallo, victoria y reinicio. Probabilidades como `@export`.
 - [x] Clase base `Anomaly` (`scripts/anomalias/anomaly.gd`) con `activate()`, `deactivate()` y `@export var is_dangerous: bool = true`. Cada planta tiene un nodo `Anomalias` con sus anomalías como hijos; al entrar en la planta, el GameManager elige cuáles activar según las reglas de juego.
 - [x] Sistema de marcado: `RayCast3D` desde la cámara del jugador; al pulsar E (registrar la acción `marcar`) detecta qué objeto se marca y avisa al GameManager. Los objetos marcables necesitan colisión: documentar en un comentario cómo preparar un objeto para que se pueda marcar.
-- [ ] Respuesta al acertar: la anomalía marcada se desvanece (fundido del material o escala a cero) y suena un sonido (que elija Alex; dejar un `@export` para él).
+- [x] Respuesta al acertar: la anomalía marcada se desvanece (fundido del material o escala a cero) y suena un sonido (que elija Alex; dejar un `@export` para él).
 - [ ] Zona de salida: script para el `Area3D` de las escaleras de bajada. Al entrar el jugador, el GameManager decide acierto o fallo según si la planta está superada.
 - [ ] Transición entre plantas: fundido a negro, cargar la escena de la planta siguiente (o la del cuarto si falla) y colocar al jugador en su `Inicio`.
 - [ ] Cartel de planta: un `Label3D` en cada planta que muestre el número de planta actual (sin HUD en pantalla).
@@ -40,6 +40,7 @@ Las tareas marcadas **[ALEX]** las hace Alex en el editor de Godot. Los agentes 
 Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sirve tanto para peligrosas como para inofensivas (según `is_dangerous`). Todos sus valores como `@export`.
 - [ ] `anomaly_move`: el objeto aparece desplazado.
 - [ ] `anomaly_hide`: el objeto desaparece.
+  - Nota (revisor): si se oculta todo el target no se puede apuntar a él. Ocultar solo la parte visual y dejar la colisión activa (opción por defecto), con un `@export` opcional `hidden_part: Node3D` para ocultar una pieza de un conjunto. Documentarlo en el script.
 - [ ] `anomaly_color`: el objeto cambia de color o de material.
 - [ ] `anomaly_rotate`: el objeto aparece girado.
 - [ ] `anomaly_scale`: el objeto es más grande o más pequeño.

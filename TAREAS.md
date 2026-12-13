@@ -54,7 +54,7 @@ Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sir
 - [x] Poner en `planta_prueba.tscn` varias anomalías de prueba, peligrosas e inofensivas, para probar el sistema completo.
 
 ## Fase 4: menús
-- [ ] Menú principal: Jugar y Salir.
+- [x] Menú principal: Jugar y Salir.
 - [ ] Pantalla de victoria al salir del garaje, con botón para volver al menú.
 - [ ] Menú de pausa con Escape: Continuar, sensibilidad del ratón y Salir al menú.
 

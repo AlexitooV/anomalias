@@ -8,6 +8,18 @@ extends RayCast3D
 ## 2. Ese cuerpo, o cualquier nodo padre suyo (p. ej. la raíz del mueble), debe estar
 ##    en el grupo "marcable" (Inspector > Nodo > Grupos).
 ## 3. La colisión tiene que estar en una capa incluida en la "collision_mask" de este rayo.
+## 4. Si es una anomalía, en el nodo "Anomalias" de la planta debe haber un nodo Anomaly
+##    (scripts/anomalias/anomaly.gd o un tipo derivado) con "target" apuntando a ese objeto
+##    (o a un padre de la colisión). Un objeto sin Anomaly se puede marcar igual, pero es fallo.
+## Ejemplo:
+##   Cocina
+##   └── Taza                (Node3D/MeshInstance3D, en el grupo "marcable")
+##       └── StaticBody3D
+##           └── CollisionShape3D
+##   Anomalias
+##   └── TazaFlotando        (Anomaly, target = Cocina/Taza)
+## Ojo: el rayo da en CUALQUIER colisión (paredes, suelo, muebles normales) y el marcado la
+## envía al GameManager; marcar algo que no es anomalía peligrosa es fallo.
 
 ## Grupo que identifica a los objetos marcables.
 const MARKABLE_GROUP: StringName = &"marcable"
@@ -42,6 +54,15 @@ func get_markable() -> Node:
 			return node
 		node = node.get_parent()
 	return null
+
+
+## Devuelve el objeto alcanzado por el rayo tal cual (el collider), sea marcable o no,
+## o null si no se apunta a nada dentro de la distancia.
+## Lo usa el sistema de marcado: marcar un objeto normal también cuenta (como fallo).
+func get_hit_object() -> Node:
+	if not is_colliding():
+		return null
+	return get_collider() as Node
 
 
 ## Indica si ahora mismo se apunta a algo marcable.

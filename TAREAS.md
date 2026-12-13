@@ -28,7 +28,7 @@ Las tareas marcadas **[ALEX]** las hace Alex en el editor de Godot. Los agentes 
 - [x] Escena de prueba `scenes/prototipo/planta_prueba.tscn` hecha con CSG: una habitación con varios muebles simples (cajas y cilindros), escaleras de bajada con un `Area3D` como zona de salida y un `Marker3D` llamado `Inicio`. Incluye al jugador.
 
 ## Fase 2: sistema de juego
-- [ ] `GameManager` como autoload: planta actual, anomalías activas de la planta, si la planta está superada, anomalías ya usadas en la partida; gestiona acierto, fallo, victoria y reinicio. Probabilidades como `@export`.
+- [x] `GameManager` como autoload: planta actual, anomalías activas de la planta, si la planta está superada, anomalías ya usadas en la partida; gestiona acierto, fallo, victoria y reinicio. Probabilidades como `@export`.
 - [ ] Clase base `Anomaly` (`scripts/anomalias/anomaly.gd`) con `activate()`, `deactivate()` y `@export var is_dangerous: bool = true`. Cada planta tiene un nodo `Anomalias` con sus anomalías como hijos; al entrar en la planta, el GameManager elige cuáles activar según las reglas de juego.
 - [ ] Sistema de marcado: `RayCast3D` desde la cámara del jugador; al pulsar E (registrar la acción `marcar`) detecta qué objeto se marca y avisa al GameManager. Los objetos marcables necesitan colisión: documentar en un comentario cómo preparar un objeto para que se pueda marcar.
 - [ ] Respuesta al acertar: la anomalía marcada se desvanece (fundido del material o escala a cero) y suena un sonido (que elija Alex; dejar un `@export` para él).

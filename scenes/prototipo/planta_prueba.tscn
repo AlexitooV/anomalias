@@ -1,7 +1,8 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/prototipo/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/exit_zone.gd" id="2_exitzone"]
+[ext_resource type="Script" path="res://scripts/floor_sign.gd" id="3_floorsign"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suelo"]
 albedo_color = Color(0.45, 0.4, 0.35, 1)
@@ -213,6 +214,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.975, 1.6, 0)
 use_collision = true
 size = Vector3(0.05, 0.7, 1)
 material = SubResource("StandardMaterial3D_tela")
+
+[node name="CartelPlanta" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.2, -4.97)
+modulate = Color(0.15, 0.12, 0.1, 1)
+outline_modulate = Color(0.9, 0.88, 0.82, 1)
+text = "Planta 3"
+font_size = 64
+outline_size = 4
+script = ExtResource("3_floorsign")
 
 [node name="Inicio" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)

@@ -34,7 +34,7 @@ Las tareas marcadas **[ALEX]** las hace Alex en el editor de Godot. Los agentes 
 - [x] Respuesta al acertar: la anomalía marcada se desvanece (fundido del material o escala a cero) y suena un sonido (que elija Alex; dejar un `@export` para él).
 - [x] Zona de salida: script para el `Area3D` de las escaleras de bajada. Al entrar el jugador, el GameManager decide acierto o fallo según si la planta está superada.
 - [x] Transición entre plantas: fundido a negro, cargar la escena de la planta siguiente (o la del cuarto si falla) y colocar al jugador en su `Inicio`.
-- [ ] Cartel de planta: un `Label3D` en cada planta que muestre el número de planta actual (sin HUD en pantalla).
+- [x] Cartel de planta: un `Label3D` en cada planta que muestre el número de planta actual (sin HUD en pantalla).
 
 ## Fase 3: tipos de anomalía (scripts reutilizables)
 Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sirve tanto para peligrosas como para inofensivas (según `is_dangerous`). Todos sus valores como `@export`.

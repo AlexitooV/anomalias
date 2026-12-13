@@ -51,7 +51,7 @@ Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sir
 - [x] `anomaly_follow`: el objeto gira lentamente para mirar al jugador.
 - [x] `anomaly_float`: el objeto flota y se balancea en el aire.
 - [x] `anomaly_swap`: el objeto se sustituye por otro modelo (Alex elige cuál).
-- [ ] Poner en `planta_prueba.tscn` varias anomalías de prueba, peligrosas e inofensivas, para probar el sistema completo.
+- [x] Poner en `planta_prueba.tscn` varias anomalías de prueba, peligrosas e inofensivas, para probar el sistema completo.
 
 ## Fase 4: menús
 - [ ] Menú principal: Jugar y Salir.

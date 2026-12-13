@@ -31,6 +31,9 @@ extends Node3D
 ## - Para marcarla, el rayo debe dar en el target o en algo dentro de él (su colisión).
 ##   Si dos anomalías tienen el mismo target, el marcado se atribuye a cualquiera de las dos
 ##   (se prefiere la activa): evita poner dos anomalías sobre el mismo objeto.
+## - Si un tipo crea objetos fuera del target (p. ej. las copias de AnomalyDuplicate),
+##   sobrescribe _get_extra_owner_distance() para que marcarlos cuente como marcar la anomalía,
+##   y get_feedback_nodes() para elegir qué se desvanece al acertar.
 ##
 ## CÓMO HEREDAR
 ## Los tipos concretos NO sobrescriben activate()/deactivate(), sino _on_activate() y
@@ -89,12 +92,26 @@ func get_owner_distance(node: Node) -> int:
 	if distance < 0:
 		# Hijos del propio nodo Anomaly (p. ej. un sonido o una copia que haya creado).
 		distance = _distance_from(self, node)
+	if distance < 0:
+		# Nodos extra que la anomalía haya creado fuera de su target (p. ej. las copias de
+		# AnomalyDuplicate, que cuelgan del padre del target).
+		distance = _get_extra_owner_distance(node)
 	return distance
 
 
 ## Indica si un nodo (p. ej. el que ha tocado el rayo de marcado) pertenece a esta anomalía.
 func owns_node(node: Node) -> bool:
 	return get_owner_distance(node) >= 0
+
+
+## Objetos que se desvanecen al acertar la anomalía (lo usa mark_feedback.gd).
+## Por defecto, solo el target. Los tipos que crean objetos nuevos pueden sobrescribirlo.
+func get_feedback_nodes() -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var object: Node3D = get_target()
+	if object != null:
+		result.append(object)
+	return result
 
 
 ## Activa la anomalía. Si ya está activa no hace nada.
@@ -123,6 +140,13 @@ func _on_activate() -> void:
 ## Virtual: deshace el cambio y deja el target como estaba. La base no hace nada.
 func _on_deactivate() -> void:
 	pass
+
+
+## Virtual: distancia (en niveles) desde un nodo extra de la anomalía hasta node, o -1 si
+## node no es ninguno de esos nodos extra ni está dentro de ellos. La base no tiene extras.
+## Lo sobrescriben los tipos que crean objetos fuera del target y del propio nodo Anomaly.
+func _get_extra_owner_distance(_node: Node) -> int:
+	return -1
 
 
 # Niveles que hay que subir desde node hasta llegar a root; -1 si root no es node ni ancestro suyo.

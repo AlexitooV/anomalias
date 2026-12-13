@@ -45,7 +45,7 @@ Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sir
 - [x] `anomaly_rotate`: el objeto aparece girado.
 - [x] `anomaly_scale`: el objeto es más grande o más pequeño.
 - [x] `anomaly_light`: una luz parpadea, cambia de color o se apaga.
-- [ ] `anomaly_duplicate`: aparece una copia del objeto.
+- [x] `anomaly_duplicate`: aparece una copia del objeto.
 - [ ] `anomaly_door`: una puerta aparece abierta o cerrada.
 - [ ] `anomaly_sound`: suena un sonido (un `AudioStreamPlayer3D`). Como no se puede mirar un sonido, se marca mirando su fuente (radio, tele...).
 - [ ] `anomaly_follow`: el objeto gira lentamente para mirar al jugador.

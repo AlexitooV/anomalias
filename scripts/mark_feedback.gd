@@ -9,6 +9,8 @@ extends Node
 ## - Escucha GameManager.anomaly_marked_correct; no hay que llamarlo desde ningún otro sitio.
 ##
 ## QUÉ LE PASA AL OBJETO
+## - "El objeto" es lo que devuelve Anomaly.get_feedback_nodes(): normalmente el target; en
+##   AnomalyDuplicate, sus copias (el original se queda, como debe estar la casa).
 ## - Se encoge con un Tween (vale para CSG, mallas y escenas importadas, sin tocar materiales).
 ##   No se llega a escala cero exacta: una escala nula rompe la base del Transform3D y la física
 ##   da errores, así que se usa una escala mínima y luego se oculta.
@@ -47,34 +49,49 @@ func _on_anomaly_marked_correct(anomaly: Node) -> void:
 	if not is_instance_valid(anomaly):
 		return
 
-	var object: Node3D = null
+	# Objetos que se desvanecen: normalmente solo el target, pero algunos tipos devuelven otros
+	# (p. ej. AnomalyDuplicate devuelve sus copias; ver Anomaly.get_feedback_nodes()).
+	var candidates: Array[Node3D] = []
 	if anomaly is Anomaly:
-		object = (anomaly as Anomaly).get_target()
+		candidates = (anomaly as Anomaly).get_feedback_nodes()
 	elif anomaly is Node3D:
-		object = anomaly as Node3D
-	if object == null or not object.is_inside_tree():
-		_finish(anomaly, null, Vector3.ONE)
+		candidates.append(anomaly as Node3D)
+	var objects: Array[Node3D] = []
+	var original_scales: Array[Vector3] = []
+	for object: Node3D in candidates:
+		if object != null and object.is_inside_tree():
+			objects.append(object)
+			original_scales.append(object.scale)
+	if objects.is_empty():
+		_finish(anomaly, objects, original_scales)
 		return
 
-	var original_scale: Vector3 = object.scale
-	# El Tween pertenece al objeto: si la planta se descarga a mitad, muere con él sin errores.
-	var tween: Tween = object.create_tween()
+	# El Tween pertenece al primer objeto: si la planta se descarga a mitad, muere con él sin errores.
+	var tween: Tween = objects[0].create_tween()
 	tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	tween.tween_property(object, "scale", original_scale * MIN_SCALE, fade_duration)
-	tween.tween_callback(_finish.bind(anomaly, object, original_scale))
+	tween.set_parallel(true)
+	for i: int in objects.size():
+		tween.tween_property(objects[i], "scale", original_scales[i] * MIN_SCALE, fade_duration)
+	tween.chain().tween_callback(_finish.bind(anomaly, objects, original_scales))
 
 
 # Deja la anomalía en estado seguro tras el desvanecimiento.
-func _finish(anomaly: Node, object: Node3D, original_scale: Vector3) -> void:
-	if is_instance_valid(object):
-		# Primero la escala original; deactivate() puede cambiarla después si su tipo la tocaba.
-		object.scale = original_scale
+func _finish(anomaly: Node, objects: Array[Node3D], original_scales: Array[Vector3]) -> void:
+	# Por índice y con Variant: un objeto puede haberse liberado durante el Tween.
+	for i: int in objects.size():
+		var item: Variant = objects[i]
+		if is_instance_valid(item):
+			# Primero la escala original; deactivate() puede cambiarla después si su tipo la tocaba.
+			(item as Node3D).scale = original_scales[i]
 	if is_instance_valid(anomaly) and anomaly.has_method(&"deactivate"):
 		anomaly.call(&"deactivate")
-	if is_instance_valid(object):
-		# Después de deactivate(): algunos tipos podrían volver a mostrar el objeto.
-		object.visible = false
-		_disable_collisions(object)
+	for item: Variant in objects:
+		if is_instance_valid(item):
+			# Después de deactivate(): algunos tipos podrían volver a mostrar el objeto.
+			# (Si deactivate() lo ha liberado con queue_free, sigue siendo válido hasta el
+			# final del frame y ocultarlo no hace daño.)
+			(item as Node3D).visible = false
+			_disable_collisions(item as Node)
 
 
 # Desactiva las colisiones del objeto y de todo lo que tenga dentro.

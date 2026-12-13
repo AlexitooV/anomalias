@@ -39,7 +39,7 @@ Las tareas marcadas **[ALEX]** las hace Alex en el editor de Godot. Los agentes 
 ## Fase 3: tipos de anomalía (scripts reutilizables)
 Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sirve tanto para peligrosas como para inofensivas (según `is_dangerous`). Todos sus valores como `@export`.
 - [x] `anomaly_move`: el objeto aparece desplazado.
-- [ ] `anomaly_hide`: el objeto desaparece.
+- [x] `anomaly_hide`: el objeto desaparece.
   - Nota (revisor): si se oculta todo el target no se puede apuntar a él. Ocultar solo la parte visual y dejar la colisión activa (opción por defecto), con un `@export` opcional `hidden_part: Node3D` para ocultar una pieza de un conjunto. Documentarlo en el script.
 - [ ] `anomaly_color`: el objeto cambia de color o de material.
 - [ ] `anomaly_rotate`: el objeto aparece girado.

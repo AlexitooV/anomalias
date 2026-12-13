@@ -41,7 +41,7 @@ Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sir
 - [x] `anomaly_move`: el objeto aparece desplazado.
 - [x] `anomaly_hide`: el objeto desaparece.
   - Nota (revisor): si se oculta todo el target no se puede apuntar a él. Ocultar solo la parte visual y dejar la colisión activa (opción por defecto), con un `@export` opcional `hidden_part: Node3D` para ocultar una pieza de un conjunto. Documentarlo en el script.
-- [ ] `anomaly_color`: el objeto cambia de color o de material.
+- [x] `anomaly_color`: el objeto cambia de color o de material.
 - [ ] `anomaly_rotate`: el objeto aparece girado.
 - [ ] `anomaly_scale`: el objeto es más grande o más pequeño.
 - [ ] `anomaly_light`: una luz parpadea, cambia de color o se apaga.

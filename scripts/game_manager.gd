@@ -24,7 +24,7 @@ enum FailReason {
 
 ## Estado general de la partida.
 enum State {
-	IDLE, ## Aún no ha empezado la partida (p. ej. en el menú).
+	IDLE, ## Aún no ha empezado la partida (p. ej. en el menú o tras volver de la victoria).
 	PLAYING, ## Jugando en una planta.
 	WON, ## Partida ganada.
 }
@@ -221,6 +221,12 @@ func win() -> void:
 		return
 	state = State.WON
 	game_won.emit()
+
+
+## Deja la partida en reposo (State.IDLE) con todo el estado inicial, p. ej. al volver al menú
+## desde la pantalla de victoria. No emite señales: no debe cargar ninguna planta.
+func reset_to_idle() -> void:
+	_reset_state()
 
 
 ## Indica si la planta actual es la última (el garaje).

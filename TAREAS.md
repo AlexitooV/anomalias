@@ -55,7 +55,7 @@ Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sir
 
 ## Fase 4: menús
 - [x] Menú principal: Jugar y Salir.
-- [ ] Pantalla de victoria al salir del garaje, con botón para volver al menú.
+- [x] Pantalla de victoria al salir del garaje, con botón para volver al menú.
 - [ ] Menú de pausa con Escape: Continuar, sensibilidad del ratón y Salir al menú.
 
 ## Fase 5: la casa (Alex)

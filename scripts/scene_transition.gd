@@ -22,7 +22,9 @@ extends CanvasLayer
 ## - Las peticiones se atienden en diferido y agrupadas: varias señales en el mismo frame (o
 ##   durante una transición) producen una sola transición hacia la última planta pedida.
 ##
-## game_won no se gestiona aquí: la pantalla de victoria es otra tarea.
+## Victoria: al recibir GameManager.game_won funde a negro y carga victory_scene.
+## change_scene_with_fade() sirve también para ir a cualquier otra escena con fundido
+## (p. ej. volver al menú desde la pantalla de victoria).
 
 ## Duración de cada fundido (a negro y de vuelta), en segundos.
 @export_range(0.0, 5.0, 0.05) var fade_duration: float = 0.4
@@ -35,6 +37,8 @@ extends CanvasLayer
 @export_file("*.tscn") var fallback_scene: String = "res://scenes/prototipo/planta_prueba.tscn"
 ## Nombre del Marker3D donde aparece el jugador en cada planta.
 @export var start_marker_name: String = "Inicio"
+## Escena que se muestra al ganar (salir por la puerta del garaje).
+@export_file("*.tscn") var victory_scene: String = "res://scenes/ui/victory.tscn"
 
 ## Capa por encima de cualquier HUD o menú.
 const LAYER: int = 100
@@ -69,6 +73,37 @@ func _ready() -> void:
 
 	GameManager.floor_changed.connect(_on_floor_changed)
 	GameManager.game_reset.connect(_on_game_reset)
+	GameManager.game_won.connect(_on_game_won)
+
+
+## Funde a negro, cambia a la escena indicada y funde de vuelta. Para escenas que no son
+## plantas (victoria, menú). Si ya hay una transición en marcha, se ignora con un aviso.
+func change_scene_with_fade(path: String) -> void:
+	if _is_busy:
+		push_warning("SceneTransition: transición en marcha; se ignora el cambio a '%s'." % path)
+		return
+	_is_busy = true
+	var tree: SceneTree = get_tree()
+	tree.paused = true
+	await _fade_to(1.0)
+
+	var old_scene: Node = tree.current_scene
+	var old_id: int = old_scene.get_instance_id() if old_scene != null else 0
+	var error: Error = tree.change_scene_to_file(path)
+	if error == OK:
+		await _wait_for_new_scene(old_id)
+	else:
+		push_error("SceneTransition: no se pudo cargar '%s', error %d." % [path, error])
+
+	# La escena nueva (menú, victoria) empieza siempre sin pausa.
+	await _fade_to(0.0)
+	tree.paused = false
+
+	# Si mientras tanto se pidió una planta (p. ej. Jugar justo al aparecer el menú), se atiende.
+	if _has_request:
+		_process_requests()
+	else:
+		_is_busy = false
 
 
 ## Devuelve la ruta de la escena que se cargará para la planta indicada.
@@ -81,6 +116,11 @@ func get_floor_scene_path(floor_number: int) -> String:
 		if ResourceLoader.exists(path):
 			return path
 	return fallback_scene
+
+
+func _on_game_won() -> void:
+	# Diferido: la señal llega dentro de try_exit() y no conviene cambiar de escena ahí.
+	change_scene_with_fade.call_deferred(victory_scene)
 
 
 func _on_game_reset() -> void:
@@ -170,14 +210,22 @@ func _load_floor(floor_number: int) -> void:
 		push_error("SceneTransition: ninguna escena se pudo cargar para la planta %d." % floor_number)
 		return
 
-	# El cambio de escena se completa en un frame posterior.
+	var scene: Node = await _wait_for_new_scene(old_id)
+	if scene != null:
+		_place_player(scene)
+
+
+# El cambio de escena se completa en un frame posterior: espera a que current_scene sea otra
+# distinta de la anterior (old_id) y la devuelve; null si no aparece a tiempo.
+func _wait_for_new_scene(old_id: int) -> Node:
+	var tree: SceneTree = get_tree()
 	for _i: int in MAX_LOAD_FRAMES:
 		await tree.process_frame
 		var scene: Node = tree.current_scene
 		if scene != null and scene.get_instance_id() != old_id:
-			_place_player(scene)
-			return
-	push_warning("SceneTransition: la escena '%s' no terminó de cargar." % path)
+			return scene
+	push_warning("SceneTransition: la escena nueva no terminó de cargar.")
+	return null
 
 
 # Pone al jugador de la escena en su Marker3D de inicio.

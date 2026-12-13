@@ -1,0 +1,219 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/prototipo/player.tscn" id="1_player"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suelo"]
+albedo_color = Color(0.45, 0.4, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pared"]
+albedo_color = Color(0.82, 0.8, 0.74, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_madera"]
+albedo_color = Color(0.5, 0.32, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tela"]
+albedo_color = Color(0.25, 0.35, 0.55, 1)
+
+[sub_resource type="Environment" id="Environment_planta"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.6, 0.65, 1)
+ambient_light_energy = 0.3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_salida"]
+size = Vector3(1.8, 1.5, 1)
+
+[node name="PlantaPrueba" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_planta")
+
+[node name="Luces" type="Node3D" parent="."]
+
+[node name="LuzTecho" type="OmniLight3D" parent="Luces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 10.0
+
+[node name="LuzEscalera" type="OmniLight3D" parent="Luces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.5, -3)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="Habitacion" type="Node3D" parent="."]
+
+[node name="SueloPrincipal" type="CSGBox3D" parent="Habitacion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -0.1, 0)
+use_collision = true
+size = Vector3(8, 0.2, 10)
+material = SubResource("StandardMaterial3D_suelo")
+
+[node name="SueloEscalera" type="CSGBox3D" parent="Habitacion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.1, 2)
+use_collision = true
+size = Vector3(2, 0.2, 6)
+material = SubResource("StandardMaterial3D_suelo")
+
+[node name="Techo" type="CSGBox3D" parent="Habitacion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+use_collision = true
+size = Vector3(10.4, 0.2, 10.4)
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="ParedNorte" type="CSGBox3D" parent="Habitacion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -5.1)
+use_collision = true
+size = Vector3(10.4, 5.5, 0.2)
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="ParedSur" type="CSGBox3D" parent="Habitacion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 5.1)
+use_collision = true
+size = Vector3(10.4, 5.5, 0.2)
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="ParedOeste" type="CSGBox3D" parent="Habitacion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.25, 0)
+use_collision = true
+size = Vector3(0.2, 5.5, 10)
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="ParedEste" type="CSGBox3D" parent="Habitacion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0.25, 0)
+use_collision = true
+size = Vector3(0.2, 5.5, 10)
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="Escaleras" type="Node3D" parent="."]
+
+[node name="ParedHueco" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, -1.125, -3)
+use_collision = true
+size = Vector3(0.2, 2.25, 4)
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="Barandilla" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.5, -3)
+use_collision = true
+size = Vector3(0.1, 1, 4)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon1" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.25, -1.25)
+use_collision = true
+size = Vector3(2, 2, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon2" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.375, -1.75)
+use_collision = true
+size = Vector3(2, 1.75, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon3" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.5, -2.25)
+use_collision = true
+size = Vector3(2, 1.5, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon4" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.625, -2.75)
+use_collision = true
+size = Vector3(2, 1.25, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon5" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.75, -3.25)
+use_collision = true
+size = Vector3(2, 1, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon6" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.875, -3.75)
+use_collision = true
+size = Vector3(2, 0.75, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon7" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2, -4.25)
+use_collision = true
+size = Vector3(2, 0.5, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Escalon8" type="CSGBox3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2.125, -4.75)
+use_collision = true
+size = Vector3(2, 0.25, 0.5)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="ExitZone" type="Area3D" parent="Escaleras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.25, -4.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Escaleras/ExitZone"]
+shape = SubResource("BoxShape3D_salida")
+
+[node name="Muebles" type="Node3D" parent="."]
+
+[node name="Mesa" type="CSGBox3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.4, -2)
+use_collision = true
+size = Vector3(1.6, 0.8, 0.9)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Taza" type="CSGCylinder3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.85, -2)
+use_collision = true
+radius = 0.05
+height = 0.1
+sides = 16
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="Taburete" type="CSGCylinder3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.25, -0.9)
+use_collision = true
+radius = 0.25
+height = 0.5
+sides = 16
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Sofa" type="CSGBox3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.4, 3.5)
+use_collision = true
+size = Vector3(2.2, 0.8, 0.9)
+material = SubResource("StandardMaterial3D_tela")
+
+[node name="Estanteria" type="CSGBox3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4.75)
+use_collision = true
+size = Vector3(1.2, 2, 0.4)
+material = SubResource("StandardMaterial3D_madera")
+
+[node name="Lampara" type="CSGCylinder3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.8, -4.5)
+use_collision = true
+radius = 0.15
+height = 1.6
+sides = 16
+material = SubResource("StandardMaterial3D_pared")
+
+[node name="Papelera" type="CSGCylinder3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.3, 3)
+use_collision = true
+radius = 0.3
+height = 0.6
+sides = 16
+material = SubResource("StandardMaterial3D_tela")
+
+[node name="Cuadro" type="CSGBox3D" parent="Muebles" groups=["marcable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.975, 1.6, 0)
+use_collision = true
+size = Vector3(0.05, 0.7, 1)
+material = SubResource("StandardMaterial3D_tela")
+
+[node name="Inicio" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)

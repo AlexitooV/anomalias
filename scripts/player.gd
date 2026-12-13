@@ -11,19 +11,22 @@ extends CharacterBody3D
 ## Rapidez con la que acelera y frena (más alto = más brusco).
 @export var acceleration: float = 12.0
 
+## Grupo en el que se registra el jugador (lo usan el menú de pausa y anomaly_follow).
+const GROUP: StringName = &"player"
+
 @onready var camera: Camera3D = $Camera3D
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Escape libera el ratón; un clic en la ventana lo vuelve a capturar.
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		return
-
+	# Escape lo gestiona el menú de pausa (autoload PauseMenu): libera el ratón al pausar y lo
+	# captura al continuar. Mientras está en pausa el jugador no recibe input.
+	# Si el ratón se ha soltado por otro motivo (p. ej. al cambiar de ventana), un clic lo
+	# vuelve a capturar.
 	if event is InputEventMouseButton and event.pressed \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

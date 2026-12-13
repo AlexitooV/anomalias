@@ -106,6 +106,11 @@ func change_scene_with_fade(path: String) -> void:
 		_is_busy = false
 
 
+## Indica si hay un fundido o cambio de escena en marcha (lo usa el menú de pausa).
+func is_busy() -> bool:
+	return _is_busy
+
+
 ## Devuelve la ruta de la escena que se cargará para la planta indicada.
 func get_floor_scene_path(floor_number: int) -> String:
 	var path: String = floor_scenes.get(floor_number, "")

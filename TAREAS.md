@@ -56,7 +56,7 @@ Cada uno hereda de `Anomaly`, se aplica a cualquier objeto desde el editor y sir
 ## Fase 4: menús
 - [x] Menú principal: Jugar y Salir.
 - [x] Pantalla de victoria al salir del garaje, con botón para volver al menú.
-- [ ] Menú de pausa con Escape: Continuar, sensibilidad del ratón y Salir al menú.
+- [x] Menú de pausa con Escape: Continuar, sensibilidad del ratón y Salir al menú.
 
 ## Fase 5: la casa (Alex)
 - [ ] [ALEX] Construir las 5 plantas en `scenes/casa/` (planta_3, planta_2, planta_1, planta_0, planta_-1) siguiendo la estructura de `planta_prueba.tscn`.

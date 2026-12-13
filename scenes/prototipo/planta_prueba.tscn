@@ -1,6 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/prototipo/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/exit_zone.gd" id="2_exitzone"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suelo"]
 albedo_color = Color(0.45, 0.4, 0.35, 1)
@@ -150,6 +151,7 @@ material = SubResource("StandardMaterial3D_madera")
 
 [node name="ExitZone" type="Area3D" parent="Escaleras"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.25, -4.5)
+script = ExtResource("2_exitzone")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Escaleras/ExitZone"]
 shape = SubResource("BoxShape3D_salida")

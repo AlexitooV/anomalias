@@ -32,7 +32,7 @@ Las tareas marcadas **[ALEX]** las hace Alex en el editor de Godot. Los agentes 
 - [x] Clase base `Anomaly` (`scripts/anomalias/anomaly.gd`) con `activate()`, `deactivate()` y `@export var is_dangerous: bool = true`. Cada planta tiene un nodo `Anomalias` con sus anomalías como hijos; al entrar en la planta, el GameManager elige cuáles activar según las reglas de juego.
 - [x] Sistema de marcado: `RayCast3D` desde la cámara del jugador; al pulsar E (registrar la acción `marcar`) detecta qué objeto se marca y avisa al GameManager. Los objetos marcables necesitan colisión: documentar en un comentario cómo preparar un objeto para que se pueda marcar.
 - [x] Respuesta al acertar: la anomalía marcada se desvanece (fundido del material o escala a cero) y suena un sonido (que elija Alex; dejar un `@export` para él).
-- [ ] Zona de salida: script para el `Area3D` de las escaleras de bajada. Al entrar el jugador, el GameManager decide acierto o fallo según si la planta está superada.
+- [x] Zona de salida: script para el `Area3D` de las escaleras de bajada. Al entrar el jugador, el GameManager decide acierto o fallo según si la planta está superada.
 - [ ] Transición entre plantas: fundido a negro, cargar la escena de la planta siguiente (o la del cuarto si falla) y colocar al jugador en su `Inicio`.
 - [ ] Cartel de planta: un `Label3D` en cada planta que muestre el número de planta actual (sin HUD en pantalla).
 

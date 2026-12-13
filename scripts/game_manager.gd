@@ -12,8 +12,9 @@ extends Node
 ## 3. El sistema de marcado llama a on_anomaly_marked() con el nodo marcado.
 ## 4. La zona de salida llama a try_exit(): pasa de planta, falla o gana.
 ##
-## Las anomalías se tratan como Node con duck typing (activate(), deactivate(), is_dangerous)
-## hasta que exista la clase Anomaly.
+## Las anomalías son nodos Anomaly (scripts/anomalias/anomaly.gd) dentro del nodo "Anomalias"
+## de la planta, cada uno con su target (el objeto de la casa al que afecta). Las listas usan Node y
+## llamadas por duck typing (activate(), deactivate(), is_dangerous) para no depender del tipo.
 
 ## Motivo de un fallo.
 enum FailReason {
@@ -78,11 +79,16 @@ func _ready() -> void:
 
 
 ## Empieza una partida nueva desde el cuarto (planta 3).
-func start_game() -> void:
+## first_floor permite empezar en otra planta; solo para probar una planta suelta
+## (lo usa FloorLevel al lanzar su escena directamente desde el editor).
+func start_game(first_floor: int = FLOORS[0]) -> void:
+	if not FLOORS.has(first_floor):
+		push_error("GameManager: la planta %d no existe; se empieza en el cuarto." % first_floor)
+		first_floor = FLOORS[0]
 	_reset_state()
 	state = State.PLAYING
 	game_started.emit()
-	enter_floor(FLOORS[0])
+	enter_floor(first_floor)
 
 
 ## Reinicia la partida desde cero y vuelve al cuarto.
@@ -140,21 +146,19 @@ func register_floor_anomalies(dangerous: Array[Node], harmless: Array[Node]) -> 
 	floor_anomalies_activated.emit(active_dangerous.duplicate(), active_harmless.duplicate())
 
 
-## Variante cómoda: recibe el nodo "Anomalias" de la planta y separa sus hijos en
-## peligrosos e inofensivos según su propiedad is_dangerous.
-## Los hijos sin propiedad is_dangerous (bool) se ignoran.
+## Variante cómoda: recibe el nodo "Anomalias" de la planta, busca todos los nodos Anomaly
+## que haya dentro (a cualquier profundidad: lo normal es Anomalias > Anomaly)
+## y los separa en peligrosos e inofensivos según su is_dangerous.
 func register_floor_anomalies_from(container: Node) -> void:
 	var dangerous: Array[Node] = []
 	var harmless: Array[Node] = []
-	for child: Node in container.get_children():
-		var value: Variant = child.get(&"is_dangerous")
-		if value is bool:
-			if value:
-				dangerous.append(child)
-			else:
-				harmless.append(child)
+	for anomaly: Anomaly in _collect_anomalies(container):
+		if anomaly.is_dangerous:
+			dangerous.append(anomaly)
 		else:
-			push_warning("GameManager: '%s' no tiene is_dangerous; se ignora." % child.name)
+			harmless.append(anomaly)
+	if dangerous.is_empty() and harmless.is_empty():
+		push_warning("GameManager: '%s' no contiene ningún nodo Anomaly." % container.name)
 	register_floor_anomalies(dangerous, harmless)
 
 
@@ -164,12 +168,19 @@ func on_anomaly_marked(anomaly: Node) -> void:
 	if state != State.PLAYING or anomaly == null:
 		return
 
+	# Se busca entre todas las anomalías relevantes la que está más cerca del nodo marcado,
+	# para que un objeto dentro de otro (taza sobre una mesa) se atribuya al correcto.
+	var candidates: Array[Node] = []
+	candidates.append_array(_marked_this_floor)
+	candidates.append_array(active_dangerous)
+	candidates.append_array(active_harmless)
+	var hit: Node = _find_owner_anomaly(anomaly, candidates)
+
 	# Volver a marcar una anomalía ya acertada no cuenta ni para bien ni para mal.
-	if _find_owner_anomaly(anomaly, _marked_this_floor) != null:
+	if hit != null and _marked_this_floor.has(hit):
 		return
 
-	var hit: Node = _find_owner_anomaly(anomaly, active_dangerous)
-	if hit == null:
+	if hit == null or not active_dangerous.has(hit):
 		mark_failed.emit(anomaly)
 		fail(FailReason.WRONG_MARK)
 		return
@@ -262,16 +273,52 @@ func _get_anomaly_key(anomaly: Node) -> String:
 	return "%d:%s" % [current_floor, anomaly.name]
 
 
-# Busca en la lista la anomalía que es el nodo marcado o un ancestro suyo
-# (el rayo puede dar con un hijo del objeto, p. ej. su malla o su colisión).
+# Busca en la lista la anomalía a la que pertenece el nodo marcado. El rayo da en el target
+# de la anomalía (o en algo dentro, p. ej. su colisión), así que se pregunta a cada Anomaly
+# con get_owner_distance(). Si varias lo "poseen" (objetos anidados), gana la de target más
+# cercano al nodo marcado; a igualdad, la activa. Dos anomalías con el MISMO target comparten
+# atribución: el marcado se atribuye a una de ellas (la activa si solo lo está una).
 func _find_owner_anomaly(marked: Node, anomalies: Array[Node]) -> Node:
+	var best: Node = null
+	var best_distance: int = -1
+	var best_active: bool = false
 	for item: Variant in anomalies:
 		if not is_instance_valid(item):
 			continue
 		var anomaly: Node = item as Node
-		if anomaly == marked or anomaly.is_ancestor_of(marked):
-			return anomaly
-	return null
+		var distance: int = _get_owner_distance(anomaly, marked)
+		if distance < 0:
+			continue
+		var active_value: Variant = anomaly.get(&"is_active")
+		var active: bool = active_value is bool and active_value
+		if best == null or distance < best_distance \
+				or (distance == best_distance and active and not best_active):
+			best = anomaly
+			best_distance = distance
+			best_active = active
+	return best
+
+
+# Distancia (en niveles del árbol) entre una anomalía y el nodo marcado; -1 si no le pertenece.
+# Los nodos que no son Anomaly se tratan como el propio objeto (duck typing).
+func _get_owner_distance(anomaly: Node, marked: Node) -> int:
+	if anomaly is Anomaly:
+		return (anomaly as Anomaly).get_owner_distance(marked)
+	if anomaly == marked:
+		return 0
+	if anomaly.is_ancestor_of(marked):
+		return marked.get_path().get_name_count() - anomaly.get_path().get_name_count()
+	return -1
+
+
+# Devuelve todos los nodos Anomaly que hay dentro de un nodo, a cualquier profundidad.
+func _collect_anomalies(root: Node) -> Array[Anomaly]:
+	var result: Array[Anomaly] = []
+	for child: Node in root.get_children():
+		if child is Anomaly:
+			result.append(child as Anomaly)
+		result.append_array(_collect_anomalies(child))
+	return result
 
 
 func _call_if_exists(node: Node, method: StringName) -> void:
